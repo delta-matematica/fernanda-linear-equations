@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ecuación de la Recta - Lección Interactiva</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(','\\)'], ['$', '$']], displayMath: [['\\[','\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+:root{
+  --bg1:#07152d; --bg2:#102b52; --cyan:#5ee7ff; --gold:#ffd166; --glass:rgba(255,255,255,.10);
+  --white:#f8fbff; --muted:#c7d7ee; --green:#39d98a; --red:#ff6b6b;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 20% 15%,#1d4b7e 0,#07152d 38%,#031126 100%);font-family:Inter,Arial,sans-serif;color:var(--white);overflow:hidden}
+body:before{
+ content:""; position:fixed; inset:0; opacity:.15;
+ background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);
+ background-size:42px 42px; animation:gridMove 18s linear infinite; pointer-events:none;
+}
+@keyframes gridMove{from{background-position:0 0}to{background-position:84px 42px}}
+#app{position:relative; width:100vw; height:100vh; display:flex; justify-content:center; align-items:center; padding:18px}
+.slide{
+ width:min(96vw,1280px); aspect-ratio:16/9; max-height:95vh; border-radius:30px; padding:30px;
+ background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.055)); border:1px solid rgba(255,255,255,.18);
+ box-shadow:0 24px 70px rgba(0,0,0,.40), inset 0 0 0 1px rgba(255,255,255,.08); position:relative; overflow:hidden;
+}
+.badge{display:inline-block; padding:8px 18px; border-radius:999px; color:#072138; background:linear-gradient(90deg,var(--cyan),#b9f6ff); font-weight:900; letter-spacing:.08em; font-size:15px}
+h1{font-size:54px; line-height:1; margin:18px 0 10px; letter-spacing:.02em}
+h2{font-size:36px; margin:0 0 10px; color:#eaf7ff}
+h3{font-size:24px; margin:8px 0; color:var(--gold)}
+p{font-size:21px; line-height:1.35; color:#e7f1ff}
+.small{font-size:16px;color:var(--muted)}
+.topic-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-top:24px}
+.card{
+ border:none; color:var(--white); background:rgba(255,255,255,.11); border:1px solid rgba(255,255,255,.2);
+ border-radius:22px; min-height:158px; padding:18px 13px; cursor:pointer; transition:.2s; text-align:center; box-shadow:0 10px 28px rgba(0,0,0,.24)
+}
+.card:hover{transform:translateY(-4px); background:rgba(255,255,255,.18)}
+.card .num{margin:auto auto 12px; width:45px; height:45px; border-radius:14px; display:grid; place-items:center; background:var(--gold); color:#172238; font-weight:900; font-size:22px}
+.card strong{font-size:18px; display:block; line-height:1.1}
+.card span{display:block; color:var(--muted); font-size:14px; margin-top:10px}
+.nav{position:absolute; left:30px; right:30px; bottom:34px; display:flex; justify-content:space-between; align-items:center; gap:12px; z-index:5}
+button{
+ position:relative;z-index:10;
+ border:none; border-radius:16px; padding:12px 20px; font-size:16px; font-weight:900; cursor:pointer; color:#07152d;
+ background:linear-gradient(90deg,var(--gold),#ffe7a3); box-shadow:0 8px 18px rgba(0,0,0,.25)
+}
+button.secondary{background:rgba(255,255,255,.13); color:var(--white); border:1px solid rgba(255,255,255,.22)}
+button.ghost{background:transparent;color:#dcecff;border:1px solid rgba(255,255,255,.22);box-shadow:none}
+.inicioBtn{background:linear-gradient(90deg,#1e88e5,#64b5f6)!important;color:#ffffff!important;border:1px solid rgba(255,255,255,.28)!important;box-shadow:0 8px 18px rgba(30,136,229,.35)!important}
+.content{display:grid; grid-template-columns:1.05fr .95fr; gap:22px; height:calc(100% - 72px); align-items:stretch}
+.panel{background:rgba(2,13,31,.46); border:1px solid rgba(255,255,255,.15); border-radius:24px; padding:20px; overflow:auto}
+.formula{background:rgba(94,231,255,.12); border-left:5px solid var(--cyan); border-radius:14px; padding:14px 16px; margin:14px 0; font-size:26px; overflow-x:auto; text-align:center; min-height:78px}.svgFormula{display:flex;align-items:center;justify-content:center}
+.exampleBox{background:rgba(255,209,102,.11); border:1px solid rgba(255,209,102,.35); border-radius:18px; padding:15px; margin-top:10px}
+.exampleBox p{font-size:20px;margin:8px 0}
+.problem{display:grid; grid-template-columns:1.12fr .88fr; gap:18px; height:calc(100% - 80px)}
+.questionBox{background:rgba(2,13,31,.52); border:1px solid rgba(255,255,255,.16); border-radius:24px; padding:20px; overflow:auto}
+.questionBox p{font-size:23px}
+.choiceBox{display:flex; flex-direction:column; gap:10px; justify-content:center}
+.choice{background:rgba(255,255,255,.11); border:1px solid rgba(255,255,255,.2); color:var(--white); text-align:left; box-shadow:none; min-height:52px; font-size:19px}
+.choice:hover{background:rgba(94,231,255,.16)}
+.choice.correct{background:rgba(57,217,138,.25); border-color:var(--green)}
+.choice.wrong{background:rgba(255,107,107,.23); border-color:var(--red)}
+.feedback{min-height:42px; font-size:20px; font-weight:800; color:var(--gold); margin-top:10px}
+.progress{position:absolute; right:30px; top:30px; font-size:15px; color:var(--muted); background:rgba(0,0,0,.18); padding:9px 14px; border-radius:999px}
+.svgWrap{height:255px; margin-top:10px; background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03)); border-radius:20px; display:grid; place-items:center; overflow:hidden}
+.footer{position:absolute; left:0; right:0; bottom:6px; text-align:center; color:rgba(255,255,255,.55); font-size:12px; pointer-events:none}
+ul{font-size:20px; line-height:1.38;color:#e7f1ff}
+.countBox{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:18px}
+.countCard{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:16px;text-align:center}
+.countCard strong{font-size:32px;color:var(--gold);display:block}
+@media(max-width:900px){
+ h1{font-size:38px} .topic-grid{grid-template-columns:1fr 1fr} .content,.problem{grid-template-columns:1fr}
+ .slide{overflow:auto;aspect-ratio:auto;height:95vh} .nav{position:static;margin-top:20px} .footer{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const topics = [{"id": "pendiente", "title": "Pendiente entre dos puntos", "subtitle": "Calcular la tasa de cambio de una recta", "idea": ["La pendiente indica cuánto cambia y cuando cambia x.", "Para dos puntos \\((x_1,y_1)\\) y \\((x_2,y_2)\\), se calcula con la fórmula:"], "formula": "m=\\frac{y_2-y_1}{x_2-x_1}", "notes": ["Si \\(m>0\\), la recta sube.", "Si \\(m<0\\), la recta baja.", "Si \\(m=0\\), la recta es horizontal.", "Si el denominador es 0, la pendiente es indefinida."], "examples": [{"q": "Calcula la pendiente entre \\((3,2)\\) y \\((5,4)\\).", "steps": ["\\(m=\\frac{4-2}{5-3}=\\frac{2}{2}=1\\)", "Respuesta: \\(m=1\\)."]}, {"q": "Calcula la pendiente entre \\((4,1)\\) y \\((6,3)\\).", "steps": ["\\(m=\\frac{3-1}{6-4}=\\frac{2}{2}=1\\)", "Respuesta: \\(m=1\\)."]}, {"q": "Calcula la pendiente entre \\((-2,5)\\) y \\((-7,5)\\).", "steps": ["\\(m=\\frac{5-5}{-7-(-2)}=\\frac{0}{-5}=0\\)", "Respuesta: \\(m=0\\), recta horizontal."]}, {"q": "Calcula la pendiente entre \\((5,-1)\\) y \\((-5,6)\\).", "steps": ["\\(m=\\frac{6-(-1)}{-5-5}=\\frac{7}{-10}=-\\frac{7}{10}\\)", "Respuesta: \\(m=-\\frac{7}{10}\\)."]}, {"q": "Calcula la pendiente entre \\((6,5)\\) y \\((2,3)\\).", "steps": ["\\(m=\\frac{3-5}{2-6}=\\frac{-2}{-4}=\\frac{1}{2}\\)", "Respuesta: \\(m=\\frac{1}{2}\\)."]}], "practice": [{"q": "Calcula la pendiente entre \\((1,2)\\) y \\((4,8)\\).", "choices": ["\\(2\\)", "\\(3\\)", "\\(\\frac{1}{2}\\)", "\\(-2\\)"], "ans": 0, "explain": "\\(m=\\frac{8-2}{4-1}=\\frac{6}{3}=2\\)."}, {"q": "Calcula la pendiente entre \\((-3,4)\\) y \\((1,-4)\\).", "choices": ["\\(-2\\)", "\\(2\\)", "\\(-\\frac{1}{2}\\)", "\\(0\\)"], "ans": 0, "explain": "\\(m=\\frac{-4-4}{1-(-3)}=\\frac{-8}{4}=-2\\)."}, {"q": "Calcula la pendiente entre \\((2,7)\\) y \\((6,7)\\).", "choices": ["\\(0\\)", "\\(1\\)", "\\(4\\)", "Indefinida"], "ans": 0, "explain": "Las coordenadas \\(y\\) son iguales, entonces \\(m=0\\)."}, {"q": "Calcula la pendiente entre \\((5,1)\\) y \\((5,9)\\).", "choices": ["Indefinida", "\\(0\\)", "\\(8\\)", "\\(1\\)"], "ans": 0, "explain": "El cambio en \\(x\\) es 0, entonces la pendiente es indefinida."}, {"q": "Calcula la pendiente entre \\((-1,-2)\\) y \\((3,6)\\).", "choices": ["\\(2\\)", "\\(-2\\)", "\\(\\frac{1}{2}\\)", "\\(4\\)"], "ans": 0, "explain": "\\(m=\\frac{6-(-2)}{3-(-1)}=\\frac{8}{4}=2\\)."}, {"q": "Calcula la pendiente entre \\((0,3)\\) y \\((4,-1)\\).", "choices": ["\\(-1\\)", "\\(1\\)", "\\(-4\\)", "\\(\\frac{1}{4}\\)"], "ans": 0, "explain": "\\(m=\\frac{-1-3}{4-0}=\\frac{-4}{4}=-1\\)."}, {"q": "Calcula la pendiente entre \\((-4,-1)\\) y \\((2,2)\\).", "choices": ["\\(\\frac{1}{2}\\)", "\\(2\\)", "\\(-\\frac{1}{2}\\)", "\\(3\\)"], "ans": 0, "explain": "\\(m=\\frac{2-(-1)}{2-(-4)}=\\frac{3}{6}=\\frac{1}{2}\\)."}, {"q": "Calcula la pendiente entre \\((3,9)\\) y \\((6,3)\\).", "choices": ["\\(-2\\)", "\\(2\\)", "\\(-\\frac{1}{2}\\)", "\\(6\\)"], "ans": 0, "explain": "\\(m=\\frac{3-9}{6-3}=\\frac{-6}{3}=-2\\)."}, {"q": "Calcula la pendiente entre \\((-2,-3)\\) y \\((4,0)\\).", "choices": ["\\(\\frac{1}{2}\\)", "\\(-\\frac{1}{2}\\)", "\\(2\\)", "\\(3\\)"], "ans": 0, "explain": "\\(m=\\frac{0-(-3)}{4-(-2)}=\\frac{3}{6}=\\frac{1}{2}\\)."}, {"q": "Calcula la pendiente entre \\((7,-2)\\) y \\((1,4)\\).", "choices": ["\\(-1\\)", "\\(1\\)", "\\(-6\\)", "\\(\\frac{1}{6}\\)"], "ans": 0, "explain": "\\(m=\\frac{4-(-2)}{1-7}=\\frac{6}{-6}=-1\\)."}, {"q": "Calcula la pendiente entre \\((1,1)\\) y \\((5,3)\\).", "choices": ["\\(\\frac{1}{2}\\)", "\\(2\\)", "\\(\\frac{2}{3}\\)", "\\(-\\frac{1}{2}\\)"], "ans": 0, "explain": "\\(m=\\frac{3-1}{5-1}=\\frac{2}{4}=\\frac{1}{2}\\)."}, {"q": "Calcula la pendiente entre \\((2,5)\\) y \\((8,1)\\).", "choices": ["\\(-\\frac{2}{3}\\)", "\\(\\frac{2}{3}\\)", "\\(-\\frac{3}{2}\\)", "\\(-2\\)"], "ans": 0, "explain": "\\(m=\\frac{1-5}{8-2}=\\frac{-4}{6}=-\\frac{2}{3}\\)."}, {"q": "Calcula la pendiente entre \\((-3,2)\\) y \\((3,5)\\).", "choices": ["\\(\\frac{1}{2}\\)", "\\(\\frac{3}{2}\\)", "\\(-\\frac{1}{2}\\)", "\\(2\\)"], "ans": 0, "explain": "\\(m=\\frac{5-2}{3-(-3)}=\\frac{3}{6}=\\frac{1}{2}\\)."}, {"q": "Calcula la pendiente entre \\((-4,6)\\) y \\((2,2)\\).", "choices": ["\\(-\\frac{2}{3}\\)", "\\(\\frac{2}{3}\\)", "\\(-\\frac{3}{2}\\)", "\\(-4\\)"], "ans": 0, "explain": "\\(m=\\frac{2-6}{2-(-4)}=\\frac{-4}{6}=-\\frac{2}{3}\\)."}, {"q": "Calcula la pendiente entre \\((0,-1)\\) y \\((6,2)\\).", "choices": ["\\(\\frac{1}{2}\\)", "\\(-\\frac{1}{2}\\)", "\\(2\\)", "\\(3\\)"], "ans": 0, "explain": "\\(m=\\frac{2-(-1)}{6-0}=\\frac{3}{6}=\\frac{1}{2}\\)."}]}, {"id": "dosPuntos", "title": "Ecuación de la recta con dos puntos", "subtitle": "Encontrar la ecuación de una recta que pasa por dos puntos dados", "idea": ["Objetivo: encontrar la ecuación de una recta que pasa por dos puntos dados.", "Representamos los puntos como \\(P_1(x_1,y_1)\\) y \\(P_2(x_2,y_2)\\).", "Primero calculamos la pendiente \\(m\\). Luego sustituimos en la fórmula punto-pendiente."], "formula": "\\begin{aligned}m&=\\frac{y_2-y_1}{x_2-x_1}\\\\[6pt]y-y_1&=m(x-x_1)\\\\[6pt]y-y_1&=\\frac{y_2-y_1}{x_2-x_1}(x-x_1)\\end{aligned}", "notes": ["Paso 1: identifica \\(P_1(x_1,y_1)\\) y \\(P_2(x_2,y_2)\\).", "Paso 2: calcula la pendiente \\(m=\\frac{y_2-y_1}{x_2-x_1}\\).", "Paso 3: sustituye en \\(y-y_1=m(x-x_1)\\).", "Paso 4: simplifica para obtener la ecuación final."], "examples": [{"q": "Determina la ecuación de la recta que pasa por \\(P_1(1,2)\\) y \\(P_2(3,6)\\).", "steps": ["Identificamos: \\(P_1(1,2)\\), entonces \\(x_1=1\\), \\(y_1=2\\). También \\(P_2(3,6)\\), entonces \\(x_2=3\\), \\(y_2=6\\).", "Calculamos la pendiente: \\(m=\\frac{y_2-y_1}{x_2-x_1}=\\frac{6-2}{3-1}=\\frac{4}{2}=2\\).", "Sustituimos en \\(y-y_1=m(x-x_1)\\): \\(y-2=2(x-1)\\).", "Simplificamos: \\(y-2=2x-2\\), por lo tanto \\(y=2x\\)."]}, {"q": "Determina la ecuación de la recta que pasa por \\(P_1(-2,5)\\) y \\(P_2(2,-3)\\).", "steps": ["Identificamos: \\(x_1=-2\\), \\(y_1=5\\), \\(x_2=2\\), \\(y_2=-3\\).", "Calculamos la pendiente: \\(m=\\frac{-3-5}{2-(-2)}=\\frac{-8}{4}=-2\\).", "Sustituimos en \\(y-y_1=m(x-x_1)\\): \\(y-5=-2(x-(-2))\\).", "Entonces \\(y-5=-2(x+2)\\). Simplificando: \\(y=-2x+1\\)."]}, {"q": "Determina la ecuación de la recta que pasa por \\(P_1(4,1)\\) y \\(P_2(0,-7)\\).", "steps": ["Identificamos: \\(x_1=4\\), \\(y_1=1\\), \\(x_2=0\\), \\(y_2=-7\\).", "Calculamos la pendiente: \\(m=\\frac{-7-1}{0-4}=\\frac{-8}{-4}=2\\).", "Sustituimos: \\(y-1=2(x-4)\\).", "Simplificando: \\(y-1=2x-8\\), por lo tanto \\(y=2x-7\\)."]}, {"q": "Determina la ecuación de la recta que pasa por \\(P_1(-1,-2)\\) y \\(P_2(5,10)\\).", "steps": ["Identificamos: \\(x_1=-1\\), \\(y_1=-2\\), \\(x_2=5\\), \\(y_2=10\\).", "Calculamos la pendiente: \\(m=\\frac{10-(-2)}{5-(-1)}=\\frac{12}{6}=2\\).", "Sustituimos en la fórmula: \\(y-(-2)=2(x-(-1))\\).", "Entonces \\(y+2=2(x+1)\\). Simplificando: \\(y=2x\\)."]}, {"q": "Determina la ecuación de la recta que pasa por \\(P_1(2,-1)\\) y \\(P_2(6,7)\\).", "steps": ["Identificamos: \\(x_1=2\\), \\(y_1=-1\\), \\(x_2=6\\), \\(y_2=7\\).", "Calculamos la pendiente: \\(m=\\frac{7-(-1)}{6-2}=\\frac{8}{4}=2\\).", "Sustituimos: \\(y-(-1)=2(x-2)\\).", "Entonces \\(y+1=2(x-2)\\). Simplificando: \\(y=2x-5\\)."]}], "practice": [{"q": "Recta que pasa por \\(P_1(0,3)\\) y \\(P_2(2,7)\\).", "choices": ["\\(y=2x+3\\)", "\\(y=\\frac{1}{2}x+3\\)", "\\(y=2x-3\\)", "\\(y=3x+2\\)"], "ans": 0, "explain": "\\(m=\\frac{7-3}{2-0}=2\\). Luego \\(y-3=2(x-0)\\), por lo tanto \\(y=2x+3\\)."}, {"q": "Recta que pasa por \\(P_1(1,5)\\) y \\(P_2(3,9)\\).", "choices": ["\\(y=2x+3\\)", "\\(y=2x-3\\)", "\\(y=\\frac{1}{2}x+\\frac{9}{2}\\)", "\\(y=3x+2\\)"], "ans": 0, "explain": "\\(m=\\frac{9-5}{3-1}=2\\). Luego \\(y-5=2(x-1)\\), por lo tanto \\(y=2x+3\\)."}, {"q": "Recta que pasa por \\(P_1(-1,4)\\) y \\(P_2(2,-2)\\).", "choices": ["\\(y=-2x+2\\)", "\\(y=2x+6\\)", "\\(y=-2x-2\\)", "\\(y=-x+3\\)"], "ans": 0, "explain": "\\(m=\\frac{-2-4}{2-(-1)}=-2\\). Luego \\(y-4=-2(x+1)\\), por lo tanto \\(y=-2x+2\\)."}, {"q": "Recta que pasa por \\(P_1(2,1)\\) y \\(P_2(4,5)\\).", "choices": ["\\(y=2x-3\\)", "\\(y=\\frac{1}{2}x\\)", "\\(y=2x+3\\)", "\\(y=3x-5\\)"], "ans": 0, "explain": "\\(m=\\frac{5-1}{4-2}=2\\). Luego \\(y-1=2(x-2)\\), por lo tanto \\(y=2x-3\\)."}, {"q": "Recta que pasa por \\(P_1(0,-4)\\) y \\(P_2(3,2)\\).", "choices": ["\\(y=2x-4\\)", "\\(y=2x+4\\)", "\\(y=-2x-4\\)", "\\(y=x-4\\)"], "ans": 0, "explain": "\\(m=\\frac{2-(-4)}{3-0}=2\\). Luego \\(y+4=2(x-0)\\), por lo tanto \\(y=2x-4\\)."}, {"q": "Recta que pasa por \\(P_1(-2,-1)\\) y \\(P_2(2,7)\\).", "choices": ["\\(y=2x+3\\)", "\\(y=2x-3\\)", "\\(y=-2x-5\\)", "\\(y=x+5\\)"], "ans": 0, "explain": "\\(m=\\frac{7-(-1)}{2-(-2)}=2\\). Luego \\(y+1=2(x+2)\\), por lo tanto \\(y=2x+3\\)."}, {"q": "Recta que pasa por \\(P_1(1,-1)\\) y \\(P_2(5,1)\\).", "choices": ["\\(y=\\frac{1}{2}x-\\frac{3}{2}\\)", "\\(y=2x-3\\)", "\\(y=\\frac{1}{2}x+\\frac{3}{2}\\)", "\\(y=-\\frac{1}{2}x-\\frac{1}{2}\\)"], "ans": 0, "explain": "\\(m=\\frac{1-(-1)}{5-1}=\\frac{1}{2}\\). Luego \\(y+1=\\frac{1}{2}(x-1)\\), por lo tanto \\(y=\\frac{1}{2}x-\\frac{3}{2}\\)."}, {"q": "Recta que pasa por \\(P_1(-3,2)\\) y \\(P_2(1,2)\\).", "choices": ["\\(y=2\\)", "\\(x=2\\)", "\\(y=2x\\)", "\\(y=x+2\\)"], "ans": 0, "explain": "\\(m=\\frac{2-2}{1-(-3)}=0\\). La recta es horizontal, por lo tanto \\(y=2\\)."}, {"q": "Recta que pasa por \\(P_1(2,6)\\) y \\(P_2(5,0)\\).", "choices": ["\\(y=-2x+10\\)", "\\(y=2x+2\\)", "\\(y=-2x-10\\)", "\\(y=-x+8\\)"], "ans": 0, "explain": "\\(m=\\frac{0-6}{5-2}=-2\\). Luego \\(y-6=-2(x-2)\\), por lo tanto \\(y=-2x+10\\)."}, {"q": "Recta que pasa por \\(P_1(-1,-5)\\) y \\(P_2(3,3)\\).", "choices": ["\\(y=2x-3\\)", "\\(y=2x+3\\)", "\\(y=-2x-7\\)", "\\(y=x-4\\)"], "ans": 0, "explain": "\\(m=\\frac{3-(-5)}{3-(-1)}=2\\). Luego \\(y+5=2(x+1)\\), por lo tanto \\(y=2x-3\\)."}, {"q": "Recta que pasa por \\(P_1(1,1)\\) y \\(P_2(5,3)\\).", "choices": ["\\(y=\\frac{1}{2}x+\\frac{1}{2}\\)", "\\(y=2x-1\\)", "\\(y=\\frac{1}{2}x-\\frac{1}{2}\\)", "\\(y=-\\frac{1}{2}x+\\frac{3}{2}\\)"], "ans": 0, "explain": "\\(m=\\frac{3-1}{5-1}=\\frac{1}{2}\\). Luego \\(y-1=\\frac{1}{2}(x-1)\\), entonces \\(y=\\frac{1}{2}x+\\frac{1}{2}\\)."}, {"q": "Recta que pasa por \\(P_1(2,5)\\) y \\(P_2(8,1)\\).", "choices": ["\\(y=-\\frac{2}{3}x+\\frac{19}{3}\\)", "\\(y=\\frac{2}{3}x+\\frac{11}{3}\\)", "\\(y=-\\frac{3}{2}x+8\\)", "\\(y=-2x+9\\)"], "ans": 0, "explain": "\\(m=\\frac{1-5}{8-2}=-\\frac{2}{3}\\). Luego \\(y-5=-\\frac{2}{3}(x-2)\\), entonces \\(y=-\\frac{2}{3}x+\\frac{19}{3}\\)."}, {"q": "Recta que pasa por \\(P_1(-3,2)\\) y \\(P_2(3,5)\\).", "choices": ["\\(y=\\frac{1}{2}x+\\frac{7}{2}\\)", "\\(y=2x+8\\)", "\\(y=\\frac{3}{2}x+\\frac{13}{2}\\)", "\\(y=-\\frac{1}{2}x+\\frac{1}{2}\\)"], "ans": 0, "explain": "\\(m=\\frac{5-2}{3-(-3)}=\\frac{1}{2}\\). Luego \\(y-2=\\frac{1}{2}(x+3)\\), entonces \\(y=\\frac{1}{2}x+\\frac{7}{2}\\)."}, {"q": "Recta que pasa por \\(P_1(-4,6)\\) y \\(P_2(2,2)\\).", "choices": ["\\(y=-\\frac{2}{3}x+\\frac{10}{3}\\)", "\\(y=\\frac{2}{3}x+\\frac{26}{3}\\)", "\\(y=-\\frac{3}{2}x\\)", "\\(y=-2x-2\\)"], "ans": 0, "explain": "\\(m=\\frac{2-6}{2-(-4)}=-\\frac{2}{3}\\). Luego \\(y-6=-\\frac{2}{3}(x+4)\\), entonces \\(y=-\\frac{2}{3}x+\\frac{10}{3}\\)."}, {"q": "Recta que pasa por \\(P_1(0,-1)\\) y \\(P_2(6,2)\\).", "choices": ["\\(y=\\frac{1}{2}x-1\\)", "\\(y=2x-1\\)", "\\(y=-\\frac{1}{2}x-1\\)", "\\(y=\\frac{1}{2}x+1\\)"], "ans": 0, "explain": "\\(m=\\frac{2-(-1)}{6-0}=\\frac{1}{2}\\). Como pasa por \\((0,-1)\\), \\(b=-1\\)."}]}, {"id": "puntoPendiente", "title": "Ecuación con un punto y pendiente", "subtitle": "Encontrar la ecuación de una recta usando un punto y una pendiente", "idea": ["Objetivo: encontrar la ecuación de una recta usando un punto \\(P_1(x_1,y_1)\\) y una pendiente \\(m\\).", "Como la pendiente ya está dada, no necesitamos calcularla con dos puntos.", "Sustituimos directamente en la fórmula punto-pendiente y luego simplificamos a la forma \\(y=mx+b\\)."], "formula": "y-y_1=m(x-x_1)", "notes": ["Paso 1: identifica el punto \\(P_1(x_1,y_1)\\).", "Paso 2: identifica la pendiente \\(m\\).", "Paso 3: sustituye en \\(y-y_1=m(x-x_1)\\).", "Paso 4: escribe la respuesta final en la forma \\(y=mx+b\\)."], "examples": [{"q": "Punto \\(P_1(2,5)\\), pendiente \\(m=3\\).", "steps": ["Identificamos \\(x_1=2\\), \\(y_1=5\\) y \\(m=3\\).", "Sustituimos en \\(y-y_1=m(x-x_1)\\): \\(y-5=3(x-2)\\).", "Simplificamos: \\(y-5=3x-6\\).", "Respuesta final: \\(y=3x-1\\)."]}, {"q": "Punto \\(P_1(-1,4)\\), pendiente \\(m=-2\\).", "steps": ["Identificamos \\(x_1=-1\\), \\(y_1=4\\) y \\(m=-2\\).", "Sustituimos: \\(y-4=-2(x-(-1))\\).", "Entonces \\(y-4=-2(x+1)\\).", "Respuesta final: \\(y=-2x+2\\)."]}, {"q": "Punto \\(P_1(6,-3)\\), pendiente \\(m=\\frac{1}{2}\\).", "steps": ["Identificamos \\(x_1=6\\), \\(y_1=-3\\) y \\(m=\\frac{1}{2}\\).", "Sustituimos: \\(y-(-3)=\\frac{1}{2}(x-6)\\).", "Entonces \\(y+3=\\frac{1}{2}x-3\\).", "Respuesta final: \\(y=\\frac{1}{2}x-6\\)."]}, {"q": "Punto \\(P_1(0,-4)\\), pendiente \\(m=5\\).", "steps": ["Identificamos \\(x_1=0\\), \\(y_1=-4\\) y \\(m=5\\).", "Sustituimos: \\(y-(-4)=5(x-0)\\).", "Entonces \\(y+4=5x\\).", "Respuesta final: \\(y=5x-4\\)."]}, {"q": "Punto \\(P_1(-3,-2)\\), pendiente \\(m=-\\frac{1}{3}\\).", "steps": ["Identificamos \\(x_1=-3\\), \\(y_1=-2\\) y \\(m=-\\frac{1}{3}\\).", "Sustituimos: \\(y-(-2)=-\\frac{1}{3}(x-(-3))\\).", "Entonces \\(y+2=-\\frac{1}{3}(x+3)\\).", "Respuesta final: \\(y=-\\frac{1}{3}x-3\\)."]}], "practice": [{"q": "Punto \\(P_1(1,4)\\), pendiente \\(m=2\\).", "choices": ["\\(y=2x+2\\)", "\\(y=2x-2\\)", "\\(y=x+3\\)", "\\(y=-2x+6\\)"], "ans": 0, "explain": "\\(y-4=2(x-1)\\), por lo tanto \\(y=2x+2\\)."}, {"q": "Punto \\(P_1(3,1)\\), pendiente \\(m=-1\\).", "choices": ["\\(y=-x+4\\)", "\\(y=x-2\\)", "\\(y=-x-4\\)", "\\(y=-2x+7\\)"], "ans": 0, "explain": "\\(y-1=-1(x-3)\\), por lo tanto \\(y=-x+4\\)."}, {"q": "Punto \\(P_1(0,6)\\), pendiente \\(m=-3\\).", "choices": ["\\(y=-3x+6\\)", "\\(y=3x+6\\)", "\\(y=-3x-6\\)", "\\(y=x+6\\)"], "ans": 0, "explain": "\\(y-6=-3(x-0)\\), por lo tanto \\(y=-3x+6\\)."}, {"q": "Punto \\(P_1(-2,7)\\), pendiente \\(m=4\\).", "choices": ["\\(y=4x+15\\)", "\\(y=4x-15\\)", "\\(y=-4x-1\\)", "\\(y=2x+11\\)"], "ans": 0, "explain": "\\(y-7=4(x+2)\\), por lo tanto \\(y=4x+15\\)."}, {"q": "Punto \\(P_1(4,-2)\\), pendiente \\(m=\\frac{1}{2}\\).", "choices": ["\\(y=\\frac{1}{2}x-4\\)", "\\(y=\\frac{1}{2}x+4\\)", "\\(y=2x-10\\)", "\\(y=-\\frac{1}{2}x\\)"], "ans": 0, "explain": "\\(y+2=\\frac{1}{2}(x-4)\\), por lo tanto \\(y=\\frac{1}{2}x-4\\)."}, {"q": "Punto \\(P_1(-4,3)\\), pendiente \\(m=-\\frac{1}{2}\\).", "choices": ["\\(y=-\\frac{1}{2}x+1\\)", "\\(y=\\frac{1}{2}x+5\\)", "\\(y=-\\frac{1}{2}x-1\\)", "\\(y=-2x+1\\)"], "ans": 0, "explain": "\\(y-3=-\\frac{1}{2}(x+4)\\), por lo tanto \\(y=-\\frac{1}{2}x+1\\)."}, {"q": "Punto \\(P_1(5,10)\\), pendiente \\(m=0\\).", "choices": ["\\(y=10\\)", "\\(y=5\\)", "\\(y=0x+5\\)", "\\(y=10x\\)"], "ans": 0, "explain": "\\(y-10=0(x-5)\\), por lo tanto \\(y=10\\)."}, {"q": "Punto \\(P_1(-1,-6)\\), pendiente \\(m=3\\).", "choices": ["\\(y=3x-3\\)", "\\(y=3x+3\\)", "\\(y=-3x-9\\)", "\\(y=x-5\\)"], "ans": 0, "explain": "\\(y+6=3(x+1)\\), por lo tanto \\(y=3x-3\\)."}, {"q": "Punto \\(P_1(2,0)\\), pendiente \\(m=-4\\).", "choices": ["\\(y=-4x+8\\)", "\\(y=4x-8\\)", "\\(y=-4x-8\\)", "\\(y=-2x+4\\)"], "ans": 0, "explain": "\\(y-0=-4(x-2)\\), por lo tanto \\(y=-4x+8\\)."}, {"q": "Punto \\(P_1(6,3)\\), pendiente \\(m=\\frac{2}{3}\\).", "choices": ["\\(y=\\frac{2}{3}x-1\\)", "\\(y=\\frac{2}{3}x+1\\)", "\\(y=\\frac{3}{2}x-6\\)", "\\(y=-\\frac{2}{3}x+7\\)"], "ans": 0, "explain": "\\(y-3=\\frac{2}{3}(x-6)\\), por lo tanto \\(y=\\frac{2}{3}x-1\\)."}, {"q": "Punto \\(P_1(2,1)\\), pendiente \\(m=\\frac{3}{4}\\).", "choices": ["\\(y=\\frac{3}{4}x-\\frac{1}{2}\\)", "\\(y=\\frac{4}{3}x-\\frac{5}{3}\\)", "\\(y=-\\frac{3}{4}x+\\frac{5}{2}\\)", "\\(y=\\frac{3}{4}x+\\frac{1}{2}\\)"], "ans": 0, "explain": "\\(y-1=\\frac{3}{4}(x-2)\\), entonces \\(y=\\frac{3}{4}x-\\frac{1}{2}\\)."}, {"q": "Punto \\(P_1(-3,5)\\), pendiente \\(m=-\\frac{2}{3}\\).", "choices": ["\\(y=-\\frac{2}{3}x+3\\)", "\\(y=\\frac{2}{3}x+7\\)", "\\(y=-\\frac{3}{2}x+\\frac{1}{2}\\)", "\\(y=-\\frac{2}{3}x-3\\)"], "ans": 0, "explain": "\\(y-5=-\\frac{2}{3}(x+3)\\), entonces \\(y=-\\frac{2}{3}x+3\\)."}, {"q": "Punto \\(P_1(4,-1)\\), pendiente \\(m=\\frac{1}{4}\\).", "choices": ["\\(y=\\frac{1}{4}x-2\\)", "\\(y=4x-17\\)", "\\(y=\\frac{1}{4}x+2\\)", "\\(y=-\\frac{1}{4}x\\)"], "ans": 0, "explain": "\\(y+1=\\frac{1}{4}(x-4)\\), entonces \\(y=\\frac{1}{4}x-2\\)."}, {"q": "Punto \\(P_1(-2,-4)\\), pendiente \\(m=\\frac{5}{2}\\).", "choices": ["\\(y=\\frac{5}{2}x+1\\)", "\\(y=\\frac{2}{5}x-\\frac{16}{5}\\)", "\\(y=-\\frac{5}{2}x-9\\)", "\\(y=\\frac{5}{2}x-1\\)"], "ans": 0, "explain": "\\(y+4=\\frac{5}{2}(x+2)\\), entonces \\(y=\\frac{5}{2}x+1\\)."}, {"q": "Punto \\(P_1(3,2)\\), pendiente \\(m=-\\frac{4}{3}\\).", "choices": ["\\(y=-\\frac{4}{3}x+6\\)", "\\(y=\\frac{4}{3}x-2\\)", "\\(y=-\\frac{3}{4}x+\\frac{17}{4}\\)", "\\(y=-\\frac{4}{3}x-6\\)"], "ans": 0, "explain": "\\(y-2=-\\frac{4}{3}(x-3)\\), entonces \\(y=-\\frac{4}{3}x+6\\)."}]}, {"id": "relaciones", "title": "Rectas paralelas y perpendiculares", "subtitle": "Comparar pendientes y encontrar nuevas ecuaciones", "idea": ["En este tema usamos las pendientes para decidir si dos rectas son paralelas o perpendiculares.", "Si dos rectas son paralelas, sus pendientes son iguales.", "Si dos rectas son perpendiculares, el producto de sus pendientes es \\(-1\\); es decir, una pendiente es el recíproco negativo de la otra.", "También encontraremos la ecuación de una recta que pasa por un punto dado y es paralela o perpendicular a una recta dada."], "formula": "\\begin{aligned}\\text{Paralelas: }&m_1=m_2\\\\[4pt]\\text{Perpendiculares: }&m_1\\cdot m_2=-1\\\\[4pt]\\text{Punto-pendiente: }&y-y_1=m(x-x_1)\\end{aligned}", "notes": ["Para rectas paralelas, conserva la misma pendiente.", "Para rectas perpendiculares, usa el recíproco negativo de la pendiente.", "Después de encontrar la pendiente nueva, sustituye el punto dado en \\(y-y_1=m(x-x_1)\\).", "Finalmente escribe la respuesta en la forma \\(y=mx+b\\)."], "examples": [{"q": "Determina si \\(L_1:y=2x+3\\) y \\(L_2:y=2x-5\\) son paralelas o perpendiculares.", "steps": ["Las pendientes son \\(m_1=2\\) y \\(m_2=2\\).", "Como \\(m_1=m_2\\), las rectas son paralelas.", "Respuesta: paralelas."]}, {"q": "Determina si \\(L_1:y=-3x+1\\) y \\(L_2:y=\\frac{1}{3}x+4\\) son paralelas o perpendiculares.", "steps": ["Las pendientes son \\(m_1=-3\\) y \\(m_2=\\frac{1}{3}\\).", "Multiplicamos: \\((-3)(\\frac{1}{3})=-1\\).", "Respuesta: perpendiculares."]}, {"q": "Encuentra la ecuación de la recta que pasa por \\((2,5)\\) y es paralela a \\(y=3x-4\\).", "steps": ["La recta dada tiene pendiente \\(m=3\\).", "Como la nueva recta es paralela, usamos la misma pendiente: \\(m=3\\).", "Sustituimos: \\(y-5=3(x-2)\\).", "Respuesta final: \\(y=3x-1\\)."]}, {"q": "Encuentra la ecuación de la recta que pasa por \\((-1,4)\\) y es perpendicular a \\(y=2x+1\\).", "steps": ["La recta dada tiene pendiente \\(m=2\\).", "La pendiente perpendicular es el recíproco negativo: \\(m=-\\frac{1}{2}\\).", "Sustituimos: \\(y-4=-\\frac{1}{2}(x+1)\\).", "Respuesta final: \\(y=-\\frac{1}{2}x+\\frac{7}{2}\\)."]}, {"q": "Encuentra la ecuación de la recta que pasa por \\((0,6)\\) y es perpendicular a \\(y=-\\frac{1}{2}x+3\\).", "steps": ["La recta dada tiene pendiente \\(m=-\\frac{1}{2}\\).", "La pendiente perpendicular es \\(m=2\\), porque \\((-\\frac{1}{2})(2)=-1\\).", "Sustituimos: \\(y-6=2(x-0)\\).", "Respuesta final: \\(y=2x+6\\)."]}], "practice": [{"q": "Determina si \\(L_1:y=4x-1\\) y \\(L_2:y=4x+7\\) son paralelas o perpendiculares.", "choices": ["Paralelas", "Perpendiculares", "Ni paralelas ni perpendiculares", "Coincidentes"], "ans": 0, "explain": "Ambas pendientes son \\(4\\), entonces son paralelas."}, {"q": "Determina si \\(L_1:y=-5x+2\\) y \\(L_2:y=\\frac{1}{5}x-3\\) son paralelas o perpendiculares.", "choices": ["Perpendiculares", "Paralelas", "Coincidentes", "Ni paralelas ni perpendiculares"], "ans": 0, "explain": "\\((-5)(\\frac{1}{5})=-1\\), entonces son perpendiculares."}, {"q": "Determina si \\(L_1:y=\\frac{2}{3}x+1\\) y \\(L_2:y=-\\frac{3}{2}x+6\\) son paralelas o perpendiculares.", "choices": ["Perpendiculares", "Paralelas", "Coincidentes", "Ni paralelas ni perpendiculares"], "ans": 0, "explain": "\\((\\frac{2}{3})(-\\frac{3}{2})=-1\\), entonces son perpendiculares."}, {"q": "Determina si \\(L_1:y=-2x+8\\) y \\(L_2:y=3x-1\\) son paralelas o perpendiculares.", "choices": ["Ni paralelas ni perpendiculares", "Paralelas", "Perpendiculares", "Coincidentes"], "ans": 0, "explain": "Las pendientes son \\(-2\\) y \\(3\\). No son iguales y su producto no es \\(-1\\)."}, {"q": "Recta que pasa por \\((1,2)\\) y es paralela a \\(y=5x-3\\).", "choices": ["\\(y=5x-3\\)", "\\(y=-5x+7\\)", "\\(y=\\frac{1}{5}x+\\frac{9}{5}\\)", "\\(y=5x+3\\)"], "ans": 0, "explain": "La pendiente paralela es \\(5\\). \\(y-2=5(x-1)\\), entonces \\(y=5x-3\\)."}, {"q": "Recta que pasa por \\((2,-1)\\) y es paralela a \\(y=-3x+4\\).", "choices": ["\\(y=-3x+5\\)", "\\(y=3x-7\\)", "\\(y=-\\frac{1}{3}x-\\frac{1}{3}\\)", "\\(y=-3x-5\\)"], "ans": 0, "explain": "La pendiente paralela es \\(-3\\). \\(y+1=-3(x-2)\\), entonces \\(y=-3x+5\\)."}, {"q": "Recta que pasa por \\((3,4)\\) y es perpendicular a \\(y=\\frac{1}{2}x-6\\).", "choices": ["\\(y=-2x+10\\)", "\\(y=2x-2\\)", "\\(y=-\\frac{1}{2}x+\\frac{11}{2}\\)", "\\(y=\\frac{1}{2}x+\\frac{5}{2}\\)"], "ans": 0, "explain": "La pendiente perpendicular a \\(\\frac{1}{2}\\) es \\(-2\\). \\(y-4=-2(x-3)\\), entonces \\(y=-2x+10\\)."}, {"q": "Recta que pasa por \\((-2,3)\\) y es perpendicular a \\(y=-4x+1\\).", "choices": ["\\(y=\\frac{1}{4}x+\\frac{7}{2}\\)", "\\(y=-4x-5\\)", "\\(y=4x+11\\)", "\\(y=-\\frac{1}{4}x+\\frac{5}{2}\\)"], "ans": 0, "explain": "La pendiente perpendicular a \\(-4\\) es \\(\\frac{1}{4}\\). \\(y-3=\\frac{1}{4}(x+2)\\), entonces \\(y=\\frac{1}{4}x+\\frac{7}{2}\\)."}, {"q": "Recta que pasa por \\((0,-2)\\) y es paralela a \\(y=\\frac{3}{4}x+5\\).", "choices": ["\\(y=\\frac{3}{4}x-2\\)", "\\(y=-\\frac{4}{3}x-2\\)", "\\(y=\\frac{4}{3}x-2\\)", "\\(y=\\frac{3}{4}x+2\\)"], "ans": 0, "explain": "La pendiente paralela es \\(\\frac{3}{4}\\), y como pasa por \\((0,-2)\\), \\(b=-2\\)."}, {"q": "Recta que pasa por \\((4,-3)\\) y es perpendicular a \\(y=2x-1\\).", "choices": ["\\(y=-\\frac{1}{2}x-1\\)", "\\(y=2x-11\\)", "\\(y=-2x+5\\)", "\\(y=\\frac{1}{2}x-5\\)"], "ans": 0, "explain": "La pendiente perpendicular a \\(2\\) es \\(-\\frac{1}{2}\\). \\(y+3=-\\frac{1}{2}(x-4)\\), entonces \\(y=-\\frac{1}{2}x-1\\)."}]}, {"id": "planteo", "title": "Problemas de planteo con modelos lineales", "subtitle": "Interpretar \\(f(x)=mx+b\\)", "idea": ["Una función lineal representa un valor inicial más un cambio constante.", "En \\(f(x)=mx+b\\), \\(b\\) es el valor inicial y \\(m\\) es la tasa de cambio."], "formula": "f(x)=mx+b", "notes": ["\\(b\\): valor inicial.", "\\(m\\): cambio constante.", "\\(x\\): variable independiente.", "\\(f(x)\\): resultado o valor final."], "examples": [{"q": "Un gimnasio cobra \\(C(x)=12000+5500x\\). Si una persona asiste a 3 clases por semana durante 4 semanas, ¿cuánto paga?", "steps": ["Total de clases: \\(x=3\\cdot4=12\\).", "\\(C(12)=12000+5500(12)=78000\\).", "Costo total: \\(\\$78\\,000\\)."]}, {"q": "Un café está a \\(85^\\circ C\\) y baja 2 grados cada 3 minutos. Escribe \\(T(x)\\).", "steps": ["Temperatura inicial: \\(85\\).", "La tasa de cambio por minuto es \\(-\\frac{2}{3}\\).", "Función: \\(T(x)=85-\\frac{2}{3}x\\)."]}, {"q": "Un taxi cobra \\(900\\) pesos de bajada de bandera y \\(650\\) pesos por kilómetro. Escribe el costo \\(C(x)\\).", "steps": ["Valor inicial: \\(900\\).", "Cambio por kilómetro: \\(650\\).", "Función: \\(C(x)=900+650x\\)."]}, {"q": "Una piscina tiene \\(300\\) litros y se llena a razón de \\(25\\) litros por minuto. ¿Cuántos litros hay después de 8 minutos?", "steps": ["Modelo: \\(L(x)=300+25x\\).", "\\(L(8)=300+25(8)=500\\).", "Después de 8 minutos hay \\(500\\) litros."]}, {"q": "Una vela mide \\(20\\) cm y se consume \\(0,5\\) cm por hora. Escribe la altura \\(H(x)\\).", "steps": ["Altura inicial: \\(20\\).", "Disminuye \\(0,5\\) por hora.", "Función: \\(H(x)=20-0,5x\\)."]}], "practice": [{"q": "Un plan de internet cobra \\(8000\\) pesos fijos y \\(300\\) pesos por GB extra. ¿Cuál es el modelo?", "choices": ["\\(C(x)=8000+300x\\)", "\\(C(x)=300+8000x\\)", "\\(C(x)=8000-300x\\)", "\\(C(x)=8300x\\)"], "ans": 0, "explain": "Valor fijo \\(8000\\), aumento por GB \\(300\\)."}, {"q": "En \\(C(x)=12000+5500x\\), ¿cuánto se paga por \\(x=6\\) clases?", "choices": ["\\(\\$45\\,000\\)", "\\(\\$33\\,000\\)", "\\(\\$78\\,000\\)", "\\(\\$17\\,500\\)"], "ans": 0, "explain": "\\(C(6)=12000+5500(6)=45000\\)."}, {"q": "Una entrada cuesta \\(2500\\) pesos más \\(1500\\) pesos por juego. ¿Cuál es el costo de 4 juegos?", "choices": ["\\(\\$8\\,500\\)", "\\(\\$6\\,000\\)", "\\(\\$10\\,000\\)", "\\(\\$4\\,000\\)"], "ans": 0, "explain": "\\(C(4)=2500+1500(4)=8500\\)."}, {"q": "Un café está a \\(85^\\circ C\\) y baja \\(\\frac{2}{3}\\) grados por minuto. ¿Cuál es la temperatura después de 15 minutos?", "choices": ["\\(75^\\circ C\\)", "\\(70^\\circ C\\)", "\\(83^\\circ C\\)", "\\(95^\\circ C\\)"], "ans": 0, "explain": "\\(T(15)=85-\\frac{2}{3}(15)=85-10=75\\)."}, {"q": "Una cuenta de ahorro tiene \\(50000\\) pesos y aumenta \\(2000\\) pesos por semana. ¿Cuál es el modelo?", "choices": ["\\(A(x)=50000+2000x\\)", "\\(A(x)=2000+50000x\\)", "\\(A(x)=50000-2000x\\)", "\\(A(x)=52000x\\)"], "ans": 0, "explain": "Valor inicial \\(50000\\), aumento semanal \\(2000\\)."}, {"q": "Un estanque tiene \\(1000\\) litros y pierde \\(40\\) litros por hora. ¿Cuál es el modelo?", "choices": ["\\(L(x)=1000-40x\\)", "\\(L(x)=1000+40x\\)", "\\(L(x)=40-1000x\\)", "\\(L(x)=960x\\)"], "ans": 0, "explain": "Pierde agua, por eso la pendiente es negativa."}, {"q": "Si \\(P(x)=3500+1200x\\), ¿cuál es el valor inicial?", "choices": ["\\(3500\\)", "\\(1200\\)", "\\(4700\\)", "\\(x\\)"], "ans": 0, "explain": "El valor inicial es el término independiente."}, {"q": "Si \\(T(x)=85-\\frac{2}{3}x\\), ¿qué representa \\(-\\frac{2}{3}\\)?", "choices": ["La temperatura disminuye \\(\\frac{2}{3}\\) grados por minuto", "La temperatura inicial", "El tiempo total", "La temperatura final"], "ans": 0, "explain": "La pendiente indica el cambio por cada minuto."}, {"q": "Un celular cuesta \\(180000\\) pesos y se paga en cuotas de \\(15000\\) pesos. ¿Cuánto se ha pagado después de 5 cuotas si hubo un pago inicial de \\(30000\\)?", "choices": ["\\(\\$105\\,000\\)", "\\(\\$75\\,000\\)", "\\(\\$180\\,000\\)", "\\(\\$95\\,000\\)"], "ans": 0, "explain": "\\(P(5)=30000+15000(5)=105000\\)."}, {"q": "Un bus avanza desde el kilómetro \\(12\\) a razón de \\(80\\) km/h. ¿Cuál es su posición después de 3 horas?", "choices": ["\\(252\\) km", "\\(240\\) km", "\\(92\\) km", "\\(36\\) km"], "ans": 0, "explain": "\\(D(3)=12+80(3)=252\\)."}]}];
+let currentTopic = 0, currentPractice = 0;
+let currentSet = [];
+let currentScore = 0;
+let answeredCurrent = false;
+
+function mj(){ if(window.MathJax && MathJax.typesetPromise){ MathJax.typesetPromise(); } }
+function footer(){return '<div class="footer">© 2026 Delta Matemática | Created by Luis Ramos Jr. All Rights Reserved.</div>'}
+function goHome(){ currentTopic=0; currentPractice=0; home(); }
+function render(html){
+ const app = document.getElementById('app');
+ app.innerHTML = html;
+ setTimeout(()=>{
+   if(window.MathJax && MathJax.typesetPromise){
+     if(MathJax.typesetClear){ MathJax.typesetClear([app]); }
+     MathJax.typesetPromise([app]).catch(function(err){ console.log('MathJax error:', err); });
+   }
+ },80);
+}
+
+function home(){
+ render(`<div class="slide">
+  <span class="badge">LECCIÓN INTERACTIVA DE MATEMÁTICA</span>
+  <h1>ECUACIÓN DE LA RECTA</h1>
+  <p>Guía interactiva en español organizada por temas, con <b>5 ejemplos guiados</b> y más preguntas de práctica por cada tema.</p>
+  <h3 style="margin-top:18px;margin-bottom:4px;color:#ffd166;text-align:center;font-size:28px;letter-spacing:.03em">ELIGE UN TEMA</h3>
+  <div class="topic-grid">
+   ${topics.map((t,i)=>`<button class="card" onclick="topicMenu(${i})"><span class="num">${i+1}</span><strong>${t.title}</strong><span>${t.subtitle}</span></button>`).join('')}
+  </div>
+  <div class="nav"><button class="ghost inicioBtn" onclick="goHome()">Inicio</button><button onclick="topicMenu(0)">Comenzar</button></div>
+  ${footer()}
+ </div>`)
+}
+
+
+function formulaDisplay(t){
+ if(t.id==='pendiente'){
+  return `<div class="formula svgFormula"><svg viewBox="0 0 520 105" width="100%" height="95">
+   <text x="260" y="29" fill="#ffd166" font-size="20" font-weight="800" text-anchor="middle">Fórmula de la pendiente</text>
+   <text x="210" y="72" fill="#ffffff" font-size="34" font-weight="800" text-anchor="middle">m =</text>
+   <line x1="255" y1="58" x2="390" y2="58" stroke="#ffffff" stroke-width="2"/>
+   <text x="322" y="50" fill="#ffffff" font-size="26" font-weight="800" text-anchor="middle">y₂ − y₁</text>
+   <text x="322" y="88" fill="#ffffff" font-size="26" font-weight="800" text-anchor="middle">x₂ − x₁</text>
+  </svg></div>`;
+ }
+ if(t.id==='puntoPendiente'){
+  return `<div class="formula svgFormula"><svg viewBox="0 0 520 105" width="100%" height="95">
+   <text x="260" y="29" fill="#ffd166" font-size="20" font-weight="800" text-anchor="middle">Fórmula punto-pendiente</text>
+   <text x="260" y="75" fill="#ffffff" font-size="34" font-weight="800" text-anchor="middle">y − y₁ = m(x − x₁)</text>
+  </svg></div>`;
+ }
+ return `<div class="formula">\\[${t.formula}\\]</div>`;
+}
+
+function topicMenu(i){
+ currentTopic=i;
+ const t=topics[i];
+ render(`<div class="slide">
+  <div class="progress">Tema ${i+1} de ${topics.length}</div>
+  <h2>${t.title}</h2>
+  <p>${t.subtitle}</p>
+  <div class="content">
+   <div class="panel">
+    <h3>Idea principal</h3>
+    ${t.idea.map(x=>`<p>${x}</p>`).join('')}
+    ${formulaDisplay(t)}
+    <ul>${t.notes.map(n=>`<li>${n}</li>`).join('')}</ul>
+    ${t.id==='dosPuntos' ? twoPointFormulaSketch() : ''}${t.id==='puntoPendiente' ? pointSlopeFormulaSketch() : ''}
+   </div>
+   <div class="panel">
+    <h3>Organización del tema</h3>
+    <div class="countBox">
+      <div class="countCard"><strong>5</strong><span>Ejemplos guiados</span></div>
+      <div class="countCard"><strong>${t.practice.length}</strong><span>Problemas de práctica</span></div>
+    </div>
+    <p>Revisa primero los ejemplos y luego practica con retroalimentación inmediata.</p>
+    <button onclick="showExample(0)" style="width:100%;margin:10px 0">Ver ejemplos guiados</button>
+    <button onclick="startPractice()" style="width:100%;margin:10px 0">Practicar este tema</button>
+    
+   </div>
+  </div>
+  <div class="nav"><button class="secondary inicioBtn" onclick="goHome()">Inicio</button>${i>0 ? `<button class="secondary" onclick="topicMenu(${i-1})">Tema anterior</button>` : `<span></span>`}</div>
+  ${footer()}
+ </div>`)
+}
+
+function showExample(idx){
+ const t=topics[currentTopic], ex=t.examples[idx];
+ render(`<div class="slide">
+  <div class="progress">${t.title} | Ejemplo ${idx+1} de ${t.examples.length}</div>
+  <h2>Ejemplo guiado</h2>
+  <div class="content">
+   <div class="panel">
+    <h3>Problema</h3>
+    <p>${ex.q}</p>
+    ${lineSketch(t.id, ex.q)}
+   </div>
+   <div class="panel">
+    <h3>Solución paso a paso</h3>
+    <div class="exampleBox">${ex.steps.map(s=>`<p>${s}</p>`).join('')}</div>
+   </div>
+  </div>
+  <div class="nav">
+   <button class="secondary" onclick="topicMenu(currentTopic)">Volver al tema</button>
+   <div>
+    <button class="secondary" onclick="showExample(${Math.max(0,idx-1)})">Anterior</button>
+    ${idx<t.examples.length-1 ? `<button onclick="showExample(${idx+1})">Siguiente ejemplo</button>` : `<button onclick="startPractice()">Practicar</button>`}
+   </div>
+  </div>
+  ${footer()}
+ </div>`)
+}
+
+function parsePointsFromText(text){
+ const cleaned = String(text || '').replace(/\\/g,'');
+ const matches = [...cleaned.matchAll(/\(([-]?\d+)\s*,\s*([-]?\d+)\)/g)];
+ return matches.slice(0,2).map(m=>({x:Number(m[1]), y:Number(m[2])}));
+}
+
+function buildDynamicPointGraph(problemText){
+ const pts = parsePointsFromText(problemText);
+ if(pts.length < 2){
+  return `<div class="svgWrap"><div style="color:#fff;font-size:18px">Figura de apoyo</div></div>`;
+ }
+ const [p1,p2] = pts;
+ let minX = Math.min(p1.x,p2.x), maxX = Math.max(p1.x,p2.x);
+ let minY = Math.min(p1.y,p2.y), maxY = Math.max(p1.y,p2.y);
+ if(minX === maxX){ minX -= 2; maxX += 2; } else { minX -= 1; maxX += 1; }
+ if(minY === maxY){ minY -= 2; maxY += 2; } else { minY -= 1; maxY += 1; }
+ const W=420, H=230, left=48, right=385, top=20, bottom=195;
+ const xMap = x => left + (x-minX)*(right-left)/(maxX-minX);
+ const yMap = y => bottom - (y-minY)*(bottom-top)/(maxY-minY);
+ const xAxisY = (0>=minY && 0<=maxY) ? yMap(0) : bottom;
+ const yAxisX = (0>=minX && 0<=maxX) ? xMap(0) : left;
+ let grid='';
+ for(let x=Math.ceil(minX); x<=Math.floor(maxX); x++){
+   const px=xMap(x);
+   grid += `<line x1="${px}" y1="${top}" x2="${px}" y2="${bottom}" stroke="rgba(255,255,255,.10)" stroke-width="1"/>`;
+   grid += `<line x1="${px}" y1="${xAxisY-4}" x2="${px}" y2="${xAxisY+4}" stroke="#c7d7ee" stroke-width="2"/>`;
+   grid += `<text x="${px}" y="${Math.min(bottom+18,H-6)}" fill="#dbe7f7" font-size="12" text-anchor="middle">${x}</text>`;
+ }
+ for(let y=Math.ceil(minY); y<=Math.floor(maxY); y++){
+   const py=yMap(y);
+   grid += `<line x1="${left}" y1="${py}" x2="${right}" y2="${py}" stroke="rgba(255,255,255,.10)" stroke-width="1"/>`;
+   grid += `<line x1="${yAxisX-4}" y1="${py}" x2="${yAxisX+4}" y2="${py}" stroke="#c7d7ee" stroke-width="2"/>`;
+   if(y!==0) grid += `<text x="${Math.max(14,yAxisX-8)}" y="${py+4}" fill="#dbe7f7" font-size="12" text-anchor="end">${y}</text>`;
+ }
+ const x1=xMap(p1.x), y1=yMap(p1.y), x2=xMap(p2.x), y2=yMap(p2.y);
+ let line='';
+ if(p1.x === p2.x){
+   line = `<line x1="${x1}" y1="${top}" x2="${x1}" y2="${bottom}" stroke="#5ee7ff" stroke-width="5"/>`;
+ } else {
+   const m=(p2.y-p1.y)/(p2.x-p1.x);
+   const yLeft = p1.y + m*(minX-p1.x);
+   const yRight = p1.y + m*(maxX-p1.x);
+   line = `<line x1="${xMap(minX)}" y1="${yMap(yLeft)}" x2="${xMap(maxX)}" y2="${yMap(yRight)}" stroke="#5ee7ff" stroke-width="5"/>`;
+ }
+ const label1anchor = x1 <= x2 ? 'end' : 'start';
+ const label2anchor = x2 >= x1 ? 'start' : 'end';
+ const label1x = label1anchor==='end' ? x1-8 : x1+8;
+ const label2x = label2anchor==='start' ? x2+8 : x2-8;
+ return `<div class="svgWrap"><svg viewBox="0 0 ${W} ${H}" width="95%" height="90%">
+   ${grid}
+   <line x1="${left}" y1="${xAxisY}" x2="${right}" y2="${xAxisY}" stroke="#d9e7fb" stroke-width="3"/>
+   <line x1="${yAxisX}" y1="${top}" x2="${yAxisX}" y2="${bottom}" stroke="#d9e7fb" stroke-width="3"/>
+   ${line}
+   <circle cx="${x1}" cy="${y1}" r="7" fill="#ffd166" stroke="#fff" stroke-width="2"/>
+   <circle cx="${x2}" cy="${y2}" r="7" fill="#ffd166" stroke="#fff" stroke-width="2"/>
+   <text x="${label1x}" y="${y1-10}" fill="#ffffff" font-size="16" font-weight="700" text-anchor="${label1anchor}">(${p1.x},${p1.y})</text>
+   <text x="${label2x}" y="${y2-10}" fill="#ffffff" font-size="16" font-weight="700" text-anchor="${label2anchor}">(${p2.x},${p2.y})</text>
+  </svg></div>`;
+}
+
+
+
+function pointSlopeFormulaSketch(){
+ return `<div class="svgWrap" style="height:175px"><svg viewBox="0 0 420 180" width="95%" height="90%">
+   <rect x="34" y="22" width="352" height="126" rx="18" fill="rgba(94,231,255,.10)" stroke="rgba(94,231,255,.45)" stroke-width="2"/>
+   <text x="210" y="58" fill="#ffd166" font-size="20" font-weight="800" text-anchor="middle">P₁(x₁,y₁)  y  pendiente  m</text>
+   <text x="210" y="103" fill="#ffffff" font-size="26" font-weight="800" text-anchor="middle">y - y₁ = m(x - x₁)</text>
+   <text x="210" y="132" fill="#dcecff" font-size="15" text-anchor="middle">Luego se simplifica a la forma y = mx + b</text>
+  </svg></div>`;
+}
+
+function twoPointFormulaSketch(){
+ return `<div class="svgWrap" style="height:210px"><svg viewBox="0 0 420 230" width="95%" height="90%">
+   <line x1="48" y1="178" x2="380" y2="178" stroke="#c7d7ee" stroke-width="3"/>
+   <line x1="70" y1="205" x2="70" y2="32" stroke="#c7d7ee" stroke-width="3"/>
+   <line x1="105" y1="145" x2="280" y2="72" stroke="#5ee7ff" stroke-width="6"/>
+   <circle cx="105" cy="145" r="8" fill="#ffd166" stroke="#fff" stroke-width="2"/>
+   <circle cx="280" cy="72" r="8" fill="#ffd166" stroke="#fff" stroke-width="2"/>
+   <text x="78" y="164" fill="#fff" font-size="18" font-weight="700">P₁(x₁,y₁)</text>
+   <text x="292" y="70" fill="#fff" font-size="18" font-weight="700">P₂(x₂,y₂)</text>
+   <text x="105" y="32" fill="#ffd166" font-size="18" font-weight="700">m = (y₂ - y₁)/(x₂ - x₁)</text>
+   <text x="88" y="218" fill="#eaf7ff" font-size="18" font-weight="700">y - y₁ = m(x - x₁)</text>
+  </svg></div>`;
+}
+
+function lineSketch(id, problemText=''){
+ if(id==='pendiente' || id==='dosPuntos') return buildDynamicPointGraph(problemText);
+ if(id==='puntoPendiente' || id==='relaciones') return '';
+ if(id==='relaciones'){
+  return `<div class="svgWrap"><svg viewBox="0 0 420 230" width="95%" height="90%">
+   <line x1="25" y1="190" x2="390" y2="35" stroke="#5ee7ff" stroke-width="5" opacity=".95"/>
+   <line x1="25" y1="215" x2="390" y2="60" stroke="#ffd166" stroke-width="5" opacity=".95"/>
+   <line x1="120" y1="30" x2="300" y2="210" stroke="#ff8fab" stroke-width="5" opacity=".95"/>
+   <text x="42" y="48" fill="#eaf7ff" font-size="18">paralelas / perpendiculares / secantes</text>
+  </svg></div>`;
+ }
+ if(id==='planteo'){
+  return `<div class="svgWrap"><svg viewBox="0 0 420 230" width="95%" height="90%">
+   <line x1="60" y1="190" x2="360" y2="190" stroke="#c7d7ee" stroke-width="3"/><line x1="60" y1="190" x2="60" y2="35" stroke="#c7d7ee" stroke-width="3"/>
+   <polyline points="60,165 120,135 180,105 240,75 300,45" fill="none" stroke="#ffd166" stroke-width="6"/>
+   <circle cx="60" cy="165" r="7" fill="#5ee7ff"/><text x="310" y="50" fill="#fff" font-size="20">cambio constante</text>
+  </svg></div>`;
+ }
+ return `<div class="svgWrap"><svg viewBox="0 0 420 230" width="95%" height="90%">
+  <line x1="45" y1="185" x2="385" y2="185" stroke="#c7d7ee" stroke-width="3"/><line x1="70" y1="210" x2="70" y2="25" stroke="#c7d7ee" stroke-width="3"/>
+  <line x1="70" y1="165" x2="340" y2="55" stroke="#5ee7ff" stroke-width="6"/>
+  <circle cx="130" cy="140" r="8" fill="#ffd166"/><circle cx="255" cy="90" r="8" fill="#ffd166"/>
+  <text x="105" y="165" fill="#fff" font-size="19">(x₁,y₁)</text><text x="265" y="87" fill="#fff" font-size="19">(x₂,y₂)</text>
+ </svg></div>`;
+}
+
+
+function shuffleArray(arr){
+ const a = arr.slice();
+ for(let i=a.length-1;i>0;i--){
+   const j = Math.floor(Math.random()*(i+1));
+   [a[i],a[j]] = [a[j],a[i]];
+ }
+ return a;
+}
+
+function preparePracticeSet(){
+ const original = topics[currentTopic].practice || [];
+ const shuffledQuestions = shuffleArray(original);
+ currentSet = shuffledQuestions.map(q => {
+   const choices = q.choices.map((choice, index)=>({choice, correct:index===q.ans}));
+   const shuffledChoices = shuffleArray(choices);
+   return {
+     q:q.q,
+     choices:shuffledChoices.map(c=>c.choice),
+     ans:shuffledChoices.findIndex(c=>c.correct),
+     explain:q.explain
+   };
+ });
+ currentPractice = 0;
+ currentScore = 0;
+ answeredCurrent = false;
+}
+
+function startPractice(){ preparePracticeSet(); showPractice(); }
+function showPractice(){
+ if(!currentSet || currentSet.length===0){ preparePracticeSet(); }
+ const t=topics[currentTopic], p=currentSet[currentPractice];
+ answeredCurrent = false;
+ render(`<div class="slide">
+  <div class="progress">${t.title} | Pregunta ${currentPractice+1} de ${currentSet.length}</div>
+  <h2>Práctica interactiva</h2>
+  <div class="problem">
+   <div class="questionBox">
+    <h3>Pregunta</h3>
+    <p>${p.q}</p>
+    ${t.id==='pendiente' ? lineSketch(t.id, p.q) : ''}
+    <div id="feedback" class="feedback"></div>
+   </div>
+   <div class="choiceBox">
+    ${p.choices.map((c,i)=>`<button class="choice" id="choice${i}" onclick="checkAnswer(${i})">${String.fromCharCode(65+i)}. ${c}</button>`).join('')}
+   </div>
+  </div>
+  <div class="nav">
+   <button class="secondary" onclick="topicMenu(currentTopic)">Volver al tema</button>
+   <div>
+    <button class="secondary" onclick="showPracticePrev()">Anterior</button>
+    <button onclick="showPracticeNext()">${currentPractice<currentSet.length-1?'Siguiente pregunta':'Ver resultado'}</button>
+   </div>
+  </div>
+  ${footer()}
+ </div>`)
+}
+
+function checkAnswer(i){
+ const p=currentSet[currentPractice];
+ if(answeredCurrent) return;
+ answeredCurrent = true;
+ for(let k=0;k<p.choices.length;k++){document.getElementById('choice'+k).disabled=true}
+ const selected=document.getElementById('choice'+i), correct=document.getElementById('choice'+p.ans);
+ if(i===p.ans){
+   currentScore++;
+   selected.classList.add('correct');
+   document.getElementById('feedback').innerHTML='¡Correcto! '+p.explain;
+ } else {
+   selected.classList.add('wrong');
+   correct.classList.add('correct');
+   document.getElementById('feedback').innerHTML='Revisa: '+p.explain;
+ }
+ mj();
+}
+
+function showPracticeNext(){
+ if(currentPractice<currentSet.length-1){currentPractice++; showPractice();}
+ else{showResultFeedback();}
+}
+function showPracticePrev(){ if(currentPractice>0){currentPractice--; showPractice();} }
+
+function tryAgainPractice(){
+ preparePracticeSet();
+ showPractice();
+}
+
+function showResultFeedback(){
+ const t = topics[currentTopic];
+ const total = currentSet.length;
+ const percent = total ? Math.round((currentScore/total)*100) : 0;
+ const remark = percent>=90 ? '¡Excelente trabajo!' : percent>=70 ? '¡Buen trabajo! Sigue practicando.' : 'Sigue practicando. Puedes intentarlo nuevamente.';
+ render(`<div class="slide">
+   <span class="badge">RESULTADO DE LA PRÁCTICA</span>
+   <h1 style="font-size:46px">${t.title}</h1>
+   <div class="panel" style="margin-top:20px;text-align:center">
+    <h3>Retroalimentación</h3>
+    <p style="font-size:30px;color:#ffd166;font-weight:900">Puntaje: ${currentScore} de ${total}</p>
+    <p style="font-size:28px;color:#5ee7ff;font-weight:900">Porcentaje: ${percent}%</p>
+    <p>${remark}</p>
+    <p class="small">Si eliges “Intentar nuevamente”, se generará otra práctica con las preguntas reorganizadas y las alternativas mezcladas.</p>
+   </div>
+   <div class="nav">
+    <button class="secondary inicioBtn" onclick="goHome()">Inicio</button>
+    <div>
+      <button onclick="tryAgainPractice()">Intentar nuevamente</button>
+      <button class="secondary" onclick="topicMenu(currentTopic)">Volver al tema</button>
+    </div>
+   </div>
+   ${footer()}
+  </div>`)
+}
+
+function completeTopic(){ showResultFeedback(); }
+
+home();
+</script>
+</body>
+</html>
